@@ -2,8 +2,8 @@ name: Collect D8 and 103 buses
 
 on:
   schedule:
-    # 20:35 UTC = 17:35 America/Montevideo (Mon-Fri), 10 min buffer before 17:45
-    - cron: "35 20 * * 1-5"
+    # 18:00 UTC = 15:00 America/Montevideo (Mon-Fri)
+    - cron: "0 18 * * 1-5"
   workflow_dispatch:
     inputs:
       now:
@@ -21,7 +21,7 @@ permissions:
 jobs:
   collect:
     runs-on: ubuntu-latest
-    timeout-minutes: 130
+    timeout-minutes: 360
     env:
       TZ: America/Montevideo
       IM_CLIENT_ID: ${{ secrets.IM_CLIENT_ID }}
@@ -41,7 +41,7 @@ jobs:
           if [ "${{ inputs.now }}" = "true" ]; then
             python collect.py --now --duration "${{ inputs.duration }}"
           else
-            python collect.py --start 17:45 --end 19:30 --interval 30
+            python collect.py --start 15:00 --end 20:30 --interval 30
           fi
 
       - name: Commit collected data
