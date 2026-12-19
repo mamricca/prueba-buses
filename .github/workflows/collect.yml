@@ -2,8 +2,8 @@ name: Collect D8 and 103 buses
 
 on:
   schedule:
-    # 18:00 UTC = 15:00 America/Montevideo (Mon-Fri)
-    - cron: "0 18 * * 1-5"
+    # 18:00 UTC = 15:00 America/Montevideo (daily, including weekends)
+    - cron: "0 18 * * *"
   workflow_dispatch:
     inputs:
       now:
