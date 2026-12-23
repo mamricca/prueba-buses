@@ -1,0 +1,12 @@
+name = "bondis-collector"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+
+[triggers]
+# 06:00 to 20:00 America/Montevideo (UTC-3) = 09:00 to 23:00 UTC, every 1 minute
+crons = ["* 9-22 * * *", "0 23 * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "bondis-db"
+database_id = "8b6615d0-ba8f-4bb7-aa3d-c2c9a481d848"
