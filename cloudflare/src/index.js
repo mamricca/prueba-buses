@@ -40,6 +40,22 @@ async function fetchAccessToken(env) {
   return data.access_token;
 }
 
+function compactBus(b) {
+  return {
+    busId: b.busId,
+    line: b.line,
+    lineVariantId: b.lineVariantId,
+    frecuencyId: b.frecuencyId,
+    frecuency: b.frecuency,
+    origin: b.origin,
+    destination: b.destination,
+    subline: b.subline,
+    timestamp: b.timestamp,
+    speed: b.speed,
+    location: b.location ? { coordinates: b.location.coordinates } : null,
+  };
+}
+
 async function collectOnce(env) {
   const token = await fetchAccessToken(env);
   const resp = await fetch(BUSES_URL, {
@@ -48,7 +64,8 @@ async function collectOnce(env) {
   if (!resp.ok) {
     throw new Error(`Buses error ${resp.status}: ${await resp.text()}`);
   }
-  const buses = await resp.json();
+  const rawBuses = await resp.json();
+  const buses = rawBuses.map(compactBus);
   const { dateStr, iso } = montevideoNowIso();
   await env.DB.prepare(
     "INSERT INTO polls (polled_at, poll_date, count, buses_json) VALUES (?, ?, ?, ?)"
