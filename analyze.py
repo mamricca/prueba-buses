@@ -88,9 +88,17 @@ def closest_pass_time(
     radius_m: float,
     after: dt.datetime | None = None,
 ) -> dt.datetime | None:
-    """Return timestamp of closest approach inside radius_m (optionally after a given time)."""
+    """Return interpolated timestamp of closest approach to target inside radius_m."""
     best_t: dt.datetime | None = None
     best_d = radius_m
+    cos_lat = math.cos(math.radians(target_lat))
+
+    def to_xy(lat: float, lon: float) -> tuple[float, float]:
+        return (
+            math.radians(lon - target_lon) * 6_371_000.0 * cos_lat,
+            math.radians(lat - target_lat) * 6_371_000.0,
+        )
+
     for ts, lat, lon in points:
         if after and ts <= after:
             continue
@@ -98,6 +106,27 @@ def closest_pass_time(
         if d <= best_d:
             best_d = d
             best_t = ts
+
+    for (t1, lat1, lon1), (t2, lat2, lon2) in zip(points, points[1:]):
+        dt_sec = (t2 - t1).total_seconds()
+        if dt_sec <= 0 or dt_sec > 300:
+            continue
+        x1, y1 = to_xy(lat1, lon1)
+        x2, y2 = to_xy(lat2, lon2)
+        dx, dy = x2 - x1, y2 - y1
+        seg_len2 = dx * dx + dy * dy
+        if seg_len2 <= 0:
+            continue
+        frac = max(0.0, min(1.0, -(x1 * dx + y1 * dy) / seg_len2))
+        px, py = x1 + frac * dx, y1 + frac * dy
+        d = math.hypot(px, py)
+        t_interp = t1 + dt.timedelta(seconds=frac * dt_sec)
+        if after and t_interp <= after:
+            continue
+        if d <= best_d:
+            best_d = d
+            best_t = t_interp
+
     return best_t
 
 
